@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Edit {{ note.title }} — SmartNotes{% endblock %}
+
+{% block content %}
+<div class="edit-note-container" style="max-width: 860px; margin: 0 auto;">
+  
+  <div class="page-header" style="margin-bottom: 1.5rem;">
+    <div>
+      <a href="{{ url_for('notes.note_detail', note_id=note.id) }}" class="back-link">
+        <i class="fa-solid fa-arrow-left"></i> Back to Note
+      </a>
+      <h1>Edit Note</h1>
+      <p>Modify digitized text, subjects, topics, or organization tags.</p>
+    </div>
+  </div>
+
+  <div class="card" style="padding: 2rem;">
+    <form method="POST" action="{{ url_for('notes.edit_note_route', note_id=note.id) }}">
+      
+      <!-- Title -->
+      <div class="form-group">
+        <label class="form-label" for="title">Title *</label>
+        <input type="text" id="title" name="title" class="form-control" value="{{ note.title }}" required>
+      </div>
+
+      <!-- Subject & Topic Row -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem;">
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label" for="subject">Subject *</label>
+          <select id="subject" name="subject" class="form-control" required>
+            {% for s in subjects %}
+              <option value="{{ s }}" {% if note.subject == s %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label" for="topic">Topic</label>
+          <input type="text" id="topic" name="topic" class="form-control" value="{{ note.topic or '' }}" placeholder="Specific syllabus topic">
+        </div>
+      </div>
+
+      <!-- Tags -->
+      <div class="form-group">
+        <label class="form-label" for="tags">Tags (comma-separated)</label>
+        <input type="text" id="tags" name="tags" class="form-control" value="{{ note.tags_comma }}" placeholder="Database, Normalization, 3NF">
+        <div class="form-hint">Separate multiple tags with commas (e.g. #DBMS, #SQL, #Exams)</div>
+      </div>
+
+      <!-- Content -->
+      <div class="form-group">
+        <label class="form-label" for="extracted_text">Note Content *</label>
+        <textarea id="extracted_text" name="extracted_text" class="form-control" rows="14" required>{{ note.extracted_text }}</textarea>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center justify-between" style="padding-top: 1.25rem; border-top: 1px solid var(--border-light); margin-top: 1.5rem;">
+        <a href="{{ url_for('notes.note_detail', note_id=note.id) }}" class="btn btn-secondary">
+          Cancel
+        </a>
+        <button type="submit" class="btn btn-primary btn-lg">
+          <i class="fa-solid fa-check"></i> Save Changes
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+</div>
+{% endblock %}

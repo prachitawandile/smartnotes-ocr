@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Subjects Directory — SmartNotes{% endblock %}
+
+{% block content %}
+<div class="subjects-page-container">
+  
+  <div class="page-header">
+    <div class="header-title-area">
+      <h1>Subjects Directory</h1>
+      <p>Organize and browse your notes categorised across your semester curriculum.</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="text-sm text-muted">Total Curated Subjects: <b>{{ subjects|length }}</b></span>
+    </div>
+  </div>
+
+  {% if subjects %}
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem;">
+      {% for s in subjects %}
+        <a href="{{ url_for('notes.dashboard', subject=s.name) }}" class="card" style="text-decoration: none; display: flex; flex-direction: column; justify-content: space-between; border-top: 4px solid var(--brand-blue); transition: transform var(--transition-fast);">
+          <div>
+            <div class="flex items-center justify-between" style="margin-bottom: 1.25rem;">
+              <div class="stat-icon-wrapper stat-icon-blue" style="width: 44px; height: 44px; font-size: 1.2rem;">
+                <i class="fa-solid fa-folder"></i>
+              </div>
+              <span class="badge badge-subject" style="font-size: 0.8rem;">
+                {{ s.count }} Note{{ 's' if s.count != 1 else '' }}
+              </span>
+            </div>
+
+            <h3 style="font-size: 1.25rem; color: var(--primary-900); margin-bottom: 0.5rem;">{{ s.name }}</h3>
+            <p class="text-sm text-muted" style="margin-bottom: 1.25rem;">
+              Accounts for {{ s.percent }}% of your digitized notes collection.
+            </p>
+          </div>
+
+          <div class="flex items-center justify-between text-xs font-semibold" style="color: var(--brand-blue); padding-top: 0.85rem; border-top: 1px solid var(--border-light);">
+            <span>Browse {{ s.name }} Notes</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-state-icon">
+        <i class="fa-solid fa-folder-open"></i>
+      </div>
+      <h3>No subjects available</h3>
+      <p>Upload handwritten notes and categorize them by subject to view them here.</p>
+      <a href="{{ url_for('notes.upload_page') }}" class="btn btn-primary">Upload Note</a>
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}

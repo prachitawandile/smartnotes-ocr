@@ -1,0 +1,305 @@
+{% extends "base.html" %}
+
+{% block title %}SmartNotes — Turn Handwritten Pages into Organized Digital Knowledge{% endblock %}
+
+{% block public_content %}
+<div class="landing-page-wrapper">
+  
+  <!-- Navigation Header -->
+  <header class="landing-nav">
+    <a href="{{ url_for('index') }}" class="brand-logo">
+      <div class="brand-icon">
+        <i class="fa-solid fa-file-pen"></i>
+      </div>
+      <span style="color: #0f172a;">SmartNotes</span>
+    </a>
+
+    <nav class="landing-nav-links">
+      <a href="#features">Features</a>
+      <a href="#how-it-works">How It Works</a>
+      <a href="#preview">Product Preview</a>
+      <a href="#benefits">Student Benefits</a>
+    </nav>
+
+    <div class="flex items-center gap-3">
+      <a href="{{ url_for('auth.login') }}" class="btn btn-secondary btn-sm">Log In</a>
+      <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-sm">Get Started</a>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="hero-pill">
+      <i class="fa-solid fa-wand-magic-sparkles"></i>
+      <span>AI-Powered Handwriting Recognition Engine</span>
+    </div>
+
+    <h1 class="hero-heading">
+      Your handwritten notes,<br>now searchable.
+    </h1>
+
+    <p class="hero-subtext">
+      Convert handwritten pages into editable digital notes, organize them by subject and topic, and find exactly what you need in seconds.
+    </p>
+
+    <div class="hero-buttons">
+      <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">
+        <i class="fa-solid fa-arrow-right"></i>
+        <span>Start Organizing</span>
+      </a>
+      <a href="#how-it-works" class="btn btn-secondary btn-lg">
+        <i class="fa-solid fa-play"></i>
+        <span>See How It Works</span>
+      </a>
+    </div>
+
+    <!-- Realistic Split-screen Product Preview -->
+    <div class="hero-product-preview" id="preview">
+      <div class="preview-topbar">
+        <div class="flex items-center gap-2">
+          <span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#ef4444;"></span>
+          <span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#f59e0b;"></span>
+          <span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#10b981;"></span>
+          <span class="text-xs" style="color: #94a3b8; margin-left: 10px;">SmartNotes Studio • Split-Screen OCR Digitizer</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="badge badge-high"><i class="fa-solid fa-check"></i> OCR Confidence 94%</span>
+        </div>
+      </div>
+
+      <div class="preview-split">
+        <!-- Left: Handwritten Note Preview -->
+        <div class="preview-handwritten">
+          <div class="flex items-center justify-between" style="margin-bottom: 0.75rem;">
+            <span class="text-xs font-semibold" style="color: #64748b; text-transform: uppercase;">
+              <i class="fa-regular fa-image"></i> Original Handwritten Page
+            </span>
+            <span class="badge badge-high" style="font-size: 0.7rem;">✓ Page enhanced</span>
+          </div>
+
+          <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.25rem; flex: 1; font-family: 'Courier New', monospace; color: #1e293b; box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);">
+            <div style="color: #1e40af; font-weight: bold; margin-bottom: 8px; font-size: 1.1rem; border-bottom: 1px dashed #cbd5e1; padding-bottom: 4px;">
+              Database Normalization
+            </div>
+            <p style="font-size: 0.85rem; line-height: 1.6; color: #334155;">
+              Normalization is the process of organizing data in a database to reduce redundancy and improve data integrity...<br><br>
+              • 1NF: Atomic values only.<br>
+              • 2NF: No partial functional dependency.<br>
+              • 3NF: No transitive dependencies.
+            </p>
+          </div>
+        </div>
+
+        <!-- Center: Scanning Animation Indicator -->
+        <div class="preview-center-scanner">
+          <div class="scan-arrow">
+            <i class="fa-solid fa-bolt"></i>
+          </div>
+          <span class="text-xs font-semibold" style="writing-mode: vertical-rl; transform: rotate(180deg); margin-top: 10px; letter-spacing: 1px; color: #2563eb;">
+            OCR ENGINE
+          </span>
+        </div>
+
+        <!-- Right: Digital Extracted Text -->
+        <div class="preview-digital">
+          <div class="flex items-center justify-between" style="margin-bottom: 0.75rem;">
+            <span class="text-xs font-semibold" style="color: #2563eb; text-transform: uppercase;">
+              <i class="fa-solid fa-code"></i> Editable Digital Note
+            </span>
+            <span class="badge badge-high" style="font-size: 0.7rem;">✓ Text detected</span>
+          </div>
+
+          <div style="background: #f8fafc; border: 1px solid #bfdbfe; border-radius: 8px; padding: 1.25rem; flex: 1; display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+              <div class="flex items-center gap-2" style="margin-bottom: 8px;">
+                <span class="badge badge-subject">DBMS</span>
+                <span class="text-xs text-muted">Topic: Normalization</span>
+              </div>
+              <h4 style="font-size: 1.1rem; margin-bottom: 8px; color: #0f172a;">Database Normalization</h4>
+              <p style="font-size: 0.85rem; line-height: 1.6; color: #334155;">
+                Normalization is the process of organizing data in a database to reduce redundancy and improve data integrity...
+              </p>
+            </div>
+
+            <div class="flex items-center gap-1 flex-wrap" style="margin-top: 12px; padding-top: 8px; border-top: 1px solid #e2e8f0;">
+              <span class="tag-pill">#Database</span>
+              <span class="tag-pill">#Normalization</span>
+              <span class="tag-pill">#3NF</span>
+              <span class="tag-pill">#BCNF</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section (Section 8) -->
+  <section class="features-section" id="features">
+    <div class="section-header">
+      <h2>Engineered for Real Student Workflows</h2>
+      <p>Powerful OCR image processing combined with structured academic note management.</p>
+    </div>
+
+    <div class="features-grid">
+      <!-- 1. OCR Text Extraction -->
+      <div class="feature-box">
+        <div class="feature-icon-circle">
+          <i class="fa-solid fa-font"></i>
+        </div>
+        <h3>OCR Text Extraction</h3>
+        <p>Convert handwritten pages into editable digital text using deep-learning and optical character recognition pipelines.</p>
+      </div>
+
+      <!-- 2. Image Enhancement -->
+      <div class="feature-box">
+        <div class="feature-icon-circle">
+          <i class="fa-solid fa-wand-magic"></i>
+        </div>
+        <h3>Image Enhancement</h3>
+        <p>Improve brightness, contrast, noise, and alignment with OpenCV before OCR runs for maximum extraction accuracy.</p>
+      </div>
+
+      <!-- 3. OCR Review -->
+      <div class="feature-box">
+        <div class="feature-icon-circle">
+          <i class="fa-solid fa-magnifying-glass-chart"></i>
+        </div>
+        <h3>OCR Review</h3>
+        <p>Review uncertain words highlighted with confidence indicators and correct any OCR mistakes before saving to your notebook.</p>
+      </div>
+
+      <!-- 4. Smart Organization -->
+      <div class="feature-box">
+        <div class="feature-icon-circle">
+          <i class="fa-solid fa-tags"></i>
+        </div>
+        <h3>Smart Organization</h3>
+        <p>Organize notes using automatically suggested subjects, syllabus topics, and academic keyword tags.</p>
+      </div>
+
+      <!-- 5. Searchable Notes -->
+      <div class="feature-box">
+        <div class="feature-icon-circle">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </div>
+        <h3>Searchable Notes</h3>
+        <p>Find notes in milliseconds using titles, subjects, topics, and full-text keyword search across your entire collection.</p>
+      </div>
+
+      <!-- 6. Export -->
+      <div class="feature-box">
+        <div class="feature-icon-circle">
+          <i class="fa-solid fa-file-arrow-down"></i>
+        </div>
+        <h3>Instant Export</h3>
+        <p>Turn digital notes into downloadable TXT and beautifully formatted PDF documents ready for printing or study groups.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works Section (Section 9) -->
+  <section class="steps-section" id="how-it-works">
+    <div class="section-header">
+      <h2>How SmartNotes Works</h2>
+      <p>A simple 4-step pipeline designed for accurate, realistic note digitization.</p>
+    </div>
+
+    <div class="steps-grid">
+      <!-- 01 Upload -->
+      <div class="step-card">
+        <div class="step-number">01</div>
+        <h3>Upload</h3>
+        <p>Upload a clear photo of your handwritten notebook page via drag-and-drop or camera capture.</p>
+      </div>
+
+      <!-- 02 Enhance -->
+      <div class="step-card">
+        <div class="step-number">02</div>
+        <h3>Enhance</h3>
+        <p>OpenCV detects skew, equalizes uneven shadows, and denoises paper grain before recognition.</p>
+      </div>
+
+      <!-- 03 Extract -->
+      <div class="step-card">
+        <div class="step-number">03</div>
+        <h3>Extract</h3>
+        <p>The OCR engine analyzes handwriting character sequences and estimates word-level confidence.</p>
+      </div>
+
+      <!-- 04 Organize -->
+      <div class="step-card">
+        <div class="step-number">04</div>
+        <h3>Organize</h3>
+        <p>Review, edit mistakes, apply smart tag suggestions, search, and export as clean PDFs.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Student Benefits Section -->
+  <section class="features-section" id="benefits" style="background-color: #f8fafc;">
+    <div class="section-header">
+      <h2>Why Students Love SmartNotes</h2>
+      <p>Transforming notebook piles into high-yield exam preparation archives.</p>
+    </div>
+
+    <div class="features-grid">
+      <div class="card" style="border-left: 4px solid #2563eb;">
+        <h4 style="font-size: 1.1rem; margin-bottom: 0.5rem; color: #0f172a;">
+          <i class="fa-solid fa-bolt" style="color: #2563eb; margin-right: 6px;"></i> Lightning-Fast Exam Revision
+        </h4>
+        <p style="font-size: 0.9rem; color: #475569;">
+          Stop flipping through hundreds of physical notebook pages. Search for "deadlock" or "3NF" and find the exact handwritten theorem immediately.
+        </p>
+      </div>
+
+      <div class="card" style="border-left: 4px solid #4f46e5;">
+        <h4 style="font-size: 1.1rem; margin-bottom: 0.5rem; color: #4f46e5;">
+          <i class="fa-solid fa-shield-halved" style="color: #4f46e5; margin-right: 6px;"></i> Private & Offline Ready
+        </h4>
+        <p style="font-size: 0.9rem; color: #475569;">
+          Your notes belong to you. Stored in a lightweight SQLite database without sending your personal handwriting to external cloud scrapers.
+        </p>
+      </div>
+
+      <div class="card" style="border-left: 4px solid #10b981;">
+        <h4 style="font-size: 1.1rem; margin-bottom: 0.5rem; color: #10b981;">
+          <i class="fa-solid fa-sliders" style="color: #10b981; margin-right: 6px;"></i> Human-in-the-Loop Review
+        </h4>
+        <p style="font-size: 0.9rem; color: #475569;">
+          OCR is never 100% perfect on messy handwriting. SmartNotes puts you in control to review and edit text before committing to your library.
+        </p>
+      </div>
+    </div>
+
+    <!-- Final Call to Action -->
+    <div style="text-align: center; margin-top: 4rem;">
+      <h3 style="font-size: 1.85rem; margin-bottom: 1rem; color: #0f172a;">Ready to organize your handwritten notes?</h3>
+      <p style="color: #64748b; margin-bottom: 2rem;">Create your free account or try the one-click demo now.</p>
+      <div class="flex items-center justify-center gap-3">
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">Get Started Free</a>
+        <a href="{{ url_for('auth.login') }}" class="btn btn-secondary btn-lg">Open Demo Account</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer style="background-color: #0f172a; color: #94a3b8; padding: 3rem 4rem; border-top: 1px solid rgba(255,255,255,0.08);">
+    <div style="max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem;">
+      <div class="flex items-center gap-3">
+        <div class="brand-icon">
+          <i class="fa-solid fa-file-pen"></i>
+        </div>
+        <div>
+          <div style="font-family: var(--font-heading); color: #ffffff; font-weight: 700; font-size: 1.1rem;">SmartNotes</div>
+          <div style="font-size: 0.775rem;">Turn handwritten pages into organized digital knowledge.</div>
+        </div>
+      </div>
+      <div style="font-size: 0.85rem; text-align: right;">
+        <div>4th-Year B.Tech Information Technology Major Project</div>
+        <div style="color: #64748b; font-size: 0.75rem; margin-top: 4px;">Built with Python, Flask, OpenCV & EasyOCR/Tesseract</div>
+      </div>
+    </div>
+  </footer>
+
+</div>
+{% endblock %}

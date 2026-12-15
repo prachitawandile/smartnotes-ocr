@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics & Statistics — SmartNotes{% endblock %}
+
+{% block content %}
+<div class="analytics-container">
+  
+  <div class="page-header">
+    <div class="header-title-area">
+      <h1>Study Analytics & Overview</h1>
+      <p>Data-driven insights into your handwritten note digitization and subject distribution.</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="badge badge-high" style="font-size: 0.85rem;">
+        <i class="fa-solid fa-database"></i> Live SQLite Analytics
+      </span>
+    </div>
+  </div>
+
+  {% if stats.total_notes > 0 %}
+    <!-- Summary Stat Cards (Section 31) -->
+    <div class="stats-grid">
+      <!-- Total Notes -->
+      <div class="stat-card">
+        <div class="stat-icon-wrapper stat-icon-blue">
+          <i class="fa-solid fa-book-open"></i>
+        </div>
+        <div class="stat-content">
+          <div class="stat-label">Total Notes</div>
+          <div class="stat-value">{{ stats.total_notes }}</div>
+        </div>
+      </div>
+
+      <!-- Notes This Month -->
+      <div class="stat-card">
+        <div class="stat-icon-wrapper stat-icon-green">
+          <i class="fa-regular fa-calendar-check"></i>
+        </div>
+        <div class="stat-content">
+          <div class="stat-label">Notes This Month</div>
+          <div class="stat-value">{{ stats.notes_this_month }}</div>
+        </div>
+      </div>
+
+      <!-- Most Used Subject -->
+      <div class="stat-card">
+        <div class="stat-icon-wrapper stat-icon-indigo">
+          <i class="fa-solid fa-star"></i>
+        </div>
+        <div class="stat-content">
+          <div class="stat-label">Top Subject</div>
+          <div class="stat-value" style="font-size: 1.25rem;">{{ stats.most_used_subject }}</div>
+        </div>
+      </div>
+
+      <!-- Most Used Tag -->
+      <div class="stat-card">
+        <div class="stat-icon-wrapper stat-icon-purple">
+          <i class="fa-solid fa-tag"></i>
+        </div>
+        <div class="stat-content">
+          <div class="stat-label">Top Tag</div>
+          <div class="stat-value" style="font-size: 1.25rem;">{{ stats.most_used_tag }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Secondary Metrics Row -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem; margin-bottom: 2rem;">
+      <div class="card" style="padding: 1.25rem; display: flex; align-items: center; justify-content: space-between;">
+        <div>
+          <div class="text-xs text-muted font-semibold uppercase">Average OCR Confidence</div>
+          <div style="font-size: 1.5rem; font-weight: 700; color: #059669; font-family: var(--font-heading);">
+            {{ stats.avg_confidence }}%
+          </div>
+        </div>
+        <i class="fa-solid fa-gauge-high" style="font-size: 1.75rem; color: #10b981;"></i>
+      </div>
+
+      <div class="card" style="padding: 1.25rem; display: flex; align-items: center; justify-content: space-between;">
+        <div>
+          <div class="text-xs text-muted font-semibold uppercase">Total Disk Storage</div>
+          <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary-900); font-family: var(--font-heading);">
+            {{ storage_used }}
+          </div>
+        </div>
+        <i class="fa-solid fa-hard-drive" style="font-size: 1.75rem; color: #6366f1;"></i>
+      </div>
+    </div>
+
+    <!-- Real Database Chart.js Charts Grid (Section 31) -->
+    <div class="charts-grid">
+      
+      <!-- Chart 1: Notes by Subject (Doughnut) -->
+      <div class="chart-card">
+        <div class="flex items-center justify-between" style="margin-bottom: 1rem;">
+          <h3 style="margin-bottom: 0; border: none; padding: 0;">Notes by Subject</h3>
+          <span class="text-xs text-muted">Distribution</span>
+        </div>
+        <div class="chart-container">
+          <canvas id="subjectChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Chart 2: Notes by Topic (Bar) -->
+      <div class="chart-card">
+        <div class="flex items-center justify-between" style="margin-bottom: 1rem;">
+          <h3 style="margin-bottom: 0; border: none; padding: 0;">Notes by Topic</h3>
+          <span class="text-xs text-muted">Top Syllabus Units</span>
+        </div>
+        <div class="chart-container">
+          <canvas id="topicChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Chart 3: Notes Added Over Time (Line / Bar) -->
+      <div class="chart-card" style="grid-column: 1 / -1;">
+        <div class="flex items-center justify-between" style="margin-bottom: 1rem;">
+          <h3 style="margin-bottom: 0; border: none; padding: 0;">Notes Added Over Time</h3>
+          <span class="text-xs text-muted">Study Activity Timeline</span>
+        </div>
+        <div class="chart-container" style="height: 260px;">
+          <canvas id="timelineChart"></canvas>
+        </div>
+      </div>
+
+    </div>
+
+  {% else %}
+    <!-- Empty State for Analytics (Section 31) -->
+    <div class="empty-state">
+      <div class="empty-state-icon">
+        <i class="fa-solid fa-chart-pie"></i>
+      </div>
+      <h3>No Analytics Data Yet</h3>
+      <p>Upload and save handwritten notes to generate real-time subject breakdowns, confidence metrics, and study progress charts.</p>
+      <a href="{{ url_for('notes.upload_page') }}" class="btn btn-primary">
+        <i class="fa-solid fa-cloud-arrow-up"></i> Upload Your First Note
+      </a>
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if stats.total_notes > 0 %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const subjectsData = {{ stats.subjects_breakdown | tojson }};
+  const topicsData = {{ stats.topics_breakdown | tojson }};
+  const timelineData = {{ stats.timeline_breakdown | tojson }};
+
+  const chartColors = [
+    '#2563eb', '#4f46e5', '#059669', '#d97706',
+    '#9333ea', '#0891b2', '#e11d48', '#64748b'
+  ];
+
+  // 1. Subject Doughnut Chart
+  const ctxSub = document.getElementById('subjectChart');
+  if (ctxSub && subjectsData.length > 0) {
+    new Chart(ctxSub, {
+      type: 'doughnut',
+      data: {
+        labels: subjectsData.map(d => d.subject),
+        datasets: [{
+          data: subjectsData.map(d => d.count),
+          backgroundColor: chartColors.slice(0, subjectsData.length),
+          borderWidth: 2,
+          borderColor: '#ffffff'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'bottom', labels: { boxWidth: 12, padding: 14 } }
+        },
+        cutout: '65%'
+      }
+    });
+  }
+
+  // 2. Topic Bar Chart
+  const ctxTop = document.getElementById('topicChart');
+  if (ctxTop && topicsData.length > 0) {
+    new Chart(ctxTop, {
+      type: 'bar',
+      data: {
+        labels: topicsData.map(d => d.topic),
+        datasets: [{
+          label: 'Notes',
+          data: topicsData.map(d => d.count),
+          backgroundColor: '#4f46e5',
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: { beginAtZero: true, ticks: { stepSize: 1 } },
+          x: { ticks: { maxRotation: 45, minRotation: 0 } }
+        },
+        plugins: {
+          legend: { display: false }
+        }
+      }
+    });
+  }
+
+  // 3. Timeline Chart
+  const ctxTime = document.getElementById('timelineChart');
+  if (ctxTime && timelineData.length > 0) {
+    new Chart(ctxTime, {
+      type: 'line',
+      data: {
+        labels: timelineData.map(d => d.month),
+        datasets: [{
+          label: 'Notes Digitized',
+          data: timelineData.map(d => d.count),
+          borderColor: '#2563eb',
+          backgroundColor: 'rgba(37, 99, 235, 0.08)',
+          fill: true,
+          tension: 0.35,
+          pointBackgroundColor: '#2563eb',
+          pointRadius: 5
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: { beginAtZero: true, ticks: { stepSize: 1 } }
+        }
+      }
+    });
+  }
+});
+</script>
+{% endif %}
+{% endblock %}

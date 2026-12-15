@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Notice — SmartNotes{% endblock %}
+
+{% block content %}
+<div class="empty-state" style="max-width: 600px; margin: 4rem auto;">
+  <div class="empty-state-icon" style="color: #f59e0b; background: #fef3c7;">
+    <i class="fa-solid fa-circle-exclamation"></i>
+  </div>
+  <h2>Notice</h2>
+  <p>{{ message or 'An error occurred while processing your request.' }}</p>
+  <a href="{{ url_for('notes.dashboard') }}" class="btn btn-secondary">
+    <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
+  </a>
+</div>
+{% endblock %}

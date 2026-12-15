@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+
+{% block title %}Settings & Preferences — SmartNotes{% endblock %}
+
+{% block content %}
+<div class="settings-page-container" style="max-width: 800px; margin: 0 auto;">
+  
+  <div class="page-header" style="margin-bottom: 2rem;">
+    <div class="header-title-area">
+      <h1>Account Settings</h1>
+      <p>Manage your profile, system preferences, and security credentials.</p>
+    </div>
+  </div>
+
+  <!-- Profile Card -->
+  <div class="card" style="margin-bottom: 1.75rem; padding: 2rem;">
+    <h3 style="font-size: 1.15rem; color: var(--primary-900); margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-light);">
+      <i class="fa-regular fa-user" style="color: var(--brand-blue); margin-right: 6px;"></i> Profile Information
+    </h3>
+    
+    <form method="POST" action="{{ url_for('auth.settings') }}">
+      <input type="hidden" name="action" value="profile">
+      
+      <div class="form-group">
+        <label class="form-label" for="profileName">Full Name</label>
+        <input type="text" id="profileName" name="name" class="form-control" value="{{ user.name }}" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="profileEmail">Email Address</label>
+        <input type="email" id="profileEmail" class="form-control" value="{{ user.email }}" disabled style="background-color: var(--bg-surface-secondary); cursor: not-allowed;">
+        <div class="form-hint">Email address cannot be changed for security purposes.</div>
+      </div>
+
+      <div class="flex justify-between items-center" style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border-light);">
+        <span class="text-xs text-muted">Member since {{ (user.created_at | string)[:10] }}</span>
+        <button type="submit" class="btn btn-primary btn-sm">Update Profile</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- AI & Handwriting Engine Settings Card -->
+  <div class="card" style="margin-bottom: 1.75rem; padding: 2rem; border-color: rgba(99, 102, 241, 0.35); background: linear-gradient(to bottom, #ffffff, #fafbff);">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-light);">
+      <h3 style="font-size: 1.15rem; color: var(--primary-900); margin: 0;">
+        <i class="fa-solid fa-brain" style="color: #6366f1; margin-right: 6px;"></i> AI & Handwriting OCR Settings
+      </h3>
+      {% if gemini_available %}
+      <span class="badge" style="background-color: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; font-size: 0.75rem; padding: 4px 10px; border-radius: 999px;">
+        <i class="fa-solid fa-circle-check" style="margin-right: 4px;"></i> Gemini AI Connected
+      </span>
+      {% else %}
+      <span class="badge" style="background-color: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; font-size: 0.75rem; padding: 4px 10px; border-radius: 999px;">
+        Local Offline OCR Active
+      </span>
+      {% endif %}
+    </div>
+
+    <p style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 1.25rem; line-height: 1.5;">
+      To reach <strong>near-100% accuracy on handwritten notebook pages</strong>, connect Google Gemini Vision. It transcribes messy handwriting, math formulas, diagrams, and programming code accurately.
+    </p>
+
+    <form method="POST" action="{{ url_for('auth.settings') }}" id="aiSettingsForm">
+      <input type="hidden" name="action" value="ai_settings">
+
+      <div class="form-group" style="margin-bottom: 1.25rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+          <label class="form-label" for="geminiApiKey" style="margin-bottom: 0; font-weight: 600;">Google Gemini API Key</label>
+          <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" style="font-size: 0.8rem; color: var(--brand-blue); text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i> Get free key from Google AI Studio
+          </a>
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+          <input type="password" id="geminiApiKey" name="gemini_api_key" class="form-control" 
+                 value="{{ saved_gemini_key }}" placeholder="AQ... or AIzaSy..." autocomplete="off" style="font-family: monospace;">
+          <button type="button" id="toggleKeyVisibility" class="btn btn-secondary btn-sm" style="padding: 0 12px;" title="Show/Hide">
+            <i class="fa-regular fa-eye" id="toggleKeyIcon"></i>
+          </button>
+          <button type="button" id="testKeyBtn" class="btn btn-secondary btn-sm" style="white-space: nowrap;">
+            <i class="fa-solid fa-bolt"></i> Test Connection
+          </button>
+        </div>
+        <div id="keyStatusMsg" style="margin-top: 8px; font-size: 0.825rem; display: none;"></div>
+        <div class="form-hint" style="margin-top: 6px;">
+          Free tier provides 15 requests/minute without credit card. Kept securely in your active session.
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 1.25rem;">
+        <label class="form-label" for="ocrPref" style="font-weight: 600;">Preferred Transcription Engine</label>
+        <select id="ocrPref" name="ocr_preference" class="form-control">
+          <option value="auto" {% if current_ocr_pref == 'auto' %}selected{% endif %}>Auto (Use Gemini AI if connected, else Local EasyOCR)</option>
+          <option value="gemini" {% if current_ocr_pref == 'gemini' %}selected{% endif %}>Always Gemini Vision AI (Highest Accuracy for Notebooks)</option>
+          <option value="easyocr" {% if current_ocr_pref == 'easyocr' %}selected{% endif %}>Local EasyOCR (Completely Offline)</option>
+        </select>
+      </div>
+
+      <div class="flex justify-between items-center" style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border-light);">
+        {% if gemini_available %}
+        <button type="submit" name="clear_key" value="1" class="btn btn-outline-danger btn-sm" onclick="return confirm('Disconnect and remove Gemini API key?')">
+          <i class="fa-solid fa-trash-can" style="margin-right: 4px;"></i> Disconnect Key
+        </button>
+        {% else %}
+        <span></span>
+        {% endif %}
+        <button type="submit" class="btn btn-primary btn-sm">
+          <i class="fa-solid fa-floppy-disk" style="margin-right: 4px;"></i> Save Preferences
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Security & Password Card -->
+  <div class="card" style="margin-bottom: 1.75rem; padding: 2rem;">
+    <h3 style="font-size: 1.15rem; color: var(--primary-900); margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-light);">
+      <i class="fa-solid fa-lock" style="color: #d97706; margin-right: 6px;"></i> Security & Password
+    </h3>
+
+    <form method="POST" action="{{ url_for('auth.settings') }}">
+      <input type="hidden" name="action" value="password">
+
+      <div class="form-group">
+        <label class="form-label" for="current_password">Current Password</label>
+        <input type="password" id="current_password" name="current_password" class="form-control" placeholder="••••••••" required>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+        <div class="form-group">
+          <label class="form-label" for="new_password">New Password</label>
+          <input type="password" id="new_password" name="new_password" class="form-control" placeholder="Min 6 characters" minlength="6" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="confirm_password">Confirm New Password</label>
+          <input type="password" id="confirm_password" name="confirm_password" class="form-control" placeholder="Re-type new password" minlength="6" required>
+        </div>
+      </div>
+
+      <div class="flex justify-end" style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border-light);">
+        <button type="submit" class="btn btn-primary btn-sm">Update Password</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Logout Danger Zone -->
+  <div class="card" style="border-color: #fecaca; background-color: #fffaf0; padding: 1.5rem;">
+    <div class="flex items-center justify-between flex-wrap gap-3">
+      <div>
+        <h4 style="color: #991b1b; font-size: 1rem; margin-bottom: 2px;">Session Management</h4>
+        <p class="text-xs" style="color: #7f1d1d;">Terminate current session securely from this browser.</p>
+      </div>
+      <a href="{{ url_for('auth.logout') }}" class="btn btn-danger btn-sm">
+        <i class="fa-solid fa-arrow-right-from-bracket"></i> Sign Out
+      </a>
+    </div>
+  </div>
+
+</div>
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const toggleBtn = document.getElementById('toggleKeyVisibility');
+  const keyInput = document.getElementById('geminiApiKey');
+  const toggleIcon = document.getElementById('toggleKeyIcon');
+  const testBtn = document.getElementById('testKeyBtn');
+  const statusMsg = document.getElementById('keyStatusMsg');
+
+  if (toggleBtn && keyInput) {
+    toggleBtn.addEventListener('click', () => {
+      if (keyInput.type === 'password') {
+        keyInput.type = 'text';
+        toggleIcon.className = 'fa-regular fa-eye-slash';
+      } else {
+        keyInput.type = 'password';
+        toggleIcon.className = 'fa-regular fa-eye';
+      }
+    });
+  }
+
+  if (testBtn && keyInput && statusMsg) {
+    testBtn.addEventListener('click', async () => {
+      const key = keyInput.value.trim();
+      if (!key) {
+        statusMsg.style.display = 'block';
+        statusMsg.style.color = '#dc2626';
+        statusMsg.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Please paste an API key first.';
+        return;
+      }
+
+      testBtn.disabled = true;
+      testBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Testing...';
+      statusMsg.style.display = 'block';
+      statusMsg.style.color = '#6366f1';
+      statusMsg.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Connecting to Google Gemini API...';
+
+      try {
+        const resp = await fetch('/api/verify-llm-key', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ api_key: key, save_to_session: true })
+        });
+        const data = await resp.json();
+
+        if (data.valid) {
+          statusMsg.style.color = '#059669';
+          statusMsg.innerHTML = `<i class="fa-solid fa-circle-check"></i> ${data.message}`;
+        } else {
+          statusMsg.style.color = '#dc2626';
+          statusMsg.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> ${data.message}`;
+        }
+      } catch (err) {
+        statusMsg.style.color = '#dc2626';
+        statusMsg.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> Connection failed: ${err.message}`;
+      } finally {
+        testBtn.disabled = false;
+        testBtn.innerHTML = '<i class="fa-solid fa-bolt"></i> Test Connection';
+      }
+    });
+  }
+});
+</script>
+{% endblock %}
+{% endblock %}

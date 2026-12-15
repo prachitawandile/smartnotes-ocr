@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Log In — SmartNotes{% endblock %}
+
+{% block public_content %}
+<div class="auth-page-container" style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem; background: #f8fafc;">
+  <div class="card" style="width: 100%; max-width: 440px; padding: 2.5rem; border-radius: var(--radius-xl); box-shadow: var(--shadow-lg);">
+    
+    <!-- Brand Header -->
+    <div style="text-align: center; margin-bottom: 2rem;">
+      <a href="{{ url_for('index') }}" class="brand-logo" style="justify-content: center; margin-bottom: 1rem;">
+        <div class="brand-icon">
+          <i class="fa-solid fa-file-pen"></i>
+        </div>
+        <span style="color: #0f172a; font-size: 1.5rem;">SmartNotes</span>
+      </a>
+      <h2 style="font-size: 1.35rem; color: #0f172a; margin-bottom: 0.35rem;">Welcome back</h2>
+      <p style="color: #64748b; font-size: 0.875rem;">Access your digitized handwritten notes</p>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ 'error' if category == 'error' else ('warning' if category == 'warning' else 'success') }}" style="margin-bottom: 1.25rem;">
+            <i class="fa-solid {% if category == 'error' %}fa-circle-xmark{% elif category == 'warning' %}fa-triangle-exclamation{% else %}fa-circle-check{% endif %}"></i>
+            <span>{{ message }}</span>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <!-- Demo Account Helper Box -->
+    <div style="background-color: #eff6ff; border: 1px solid #bfdbfe; border-radius: var(--radius-md); padding: 0.85rem 1rem; margin-bottom: 1.5rem;">
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="text-xs font-semibold" style="color: #1e40af; text-transform: uppercase;">
+            <i class="fa-solid fa-user-check"></i> Demo Student Account
+          </div>
+          <div class="text-xs" style="color: #3b82f6; margin-top: 2px;">
+            {{ demo_email }} • {{ demo_pw }}
+          </div>
+        </div>
+        <form method="POST" action="{{ url_for('auth.login') }}" style="margin: 0;">
+          <input type="hidden" name="is_demo" value="1">
+          <button type="submit" class="btn btn-primary btn-sm" style="font-size: 0.8rem; padding: 0.35rem 0.75rem;">
+            <i class="fa-solid fa-bolt"></i> 1-Click Login
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Login Form -->
+    <form method="POST" action="{{ url_for('auth.login') }}">
+      <div class="form-group">
+        <label class="form-label" for="email">Email Address</label>
+        <div style="position: relative;">
+          <input type="email" id="email" name="email" class="form-control" placeholder="student@university.edu" value="{{ email or '' }}" required autofocus>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="flex items-center justify-between" style="margin-bottom: 0.4rem;">
+          <label class="form-label" for="password" style="margin-bottom: 0;">Password</label>
+          <a href="#" onclick="alert('For demo accounts, use password: smartnotes123. Otherwise, use your registration password.'); return false;" class="text-xs" style="color: var(--brand-blue);">Forgot password?</a>
+        </div>
+        <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" required>
+      </div>
+
+      <div class="form-group flex items-center justify-between">
+        <label class="flex items-center gap-2 text-sm" style="cursor: pointer; color: #475569;">
+          <input type="checkbox" name="remember" checked style="accent-color: var(--brand-blue); cursor: pointer;">
+          <span>Remember me</span>
+        </label>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.75rem; font-size: 1rem; margin-top: 0.5rem;">
+        <i class="fa-solid fa-arrow-right-to-bracket"></i>
+        <span>Sign In</span>
+      </button>
+    </form>
+
+    <!-- Register Link -->
+    <div style="text-align: center; margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--border-light); font-size: 0.9rem; color: #64748b;">
+      Don't have an account? <a href="{{ url_for('auth.register') }}" style="font-weight: 600; color: var(--brand-blue);">Create account</a>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

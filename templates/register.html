@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Create Account — SmartNotes{% endblock %}
+
+{% block public_content %}
+<div class="auth-page-container" style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem; background: #f8fafc;">
+  <div class="card" style="width: 100%; max-width: 460px; padding: 2.5rem; border-radius: var(--radius-xl); box-shadow: var(--shadow-lg);">
+    
+    <!-- Brand Header -->
+    <div style="text-align: center; margin-bottom: 2rem;">
+      <a href="{{ url_for('index') }}" class="brand-logo" style="justify-content: center; margin-bottom: 1rem;">
+        <div class="brand-icon">
+          <i class="fa-solid fa-file-pen"></i>
+        </div>
+        <span style="color: #0f172a; font-size: 1.5rem;">SmartNotes</span>
+      </a>
+      <h2 style="font-size: 1.35rem; color: #0f172a; margin-bottom: 0.35rem;">Start Organizing Free</h2>
+      <p style="color: #64748b; font-size: 0.875rem;">Create your personal handwritten notes database</p>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ 'error' if category == 'error' else ('warning' if category == 'warning' else 'success') }}" style="margin-bottom: 1.25rem;">
+            <i class="fa-solid {% if category == 'error' %}fa-circle-xmark{% elif category == 'warning' %}fa-triangle-exclamation{% else %}fa-circle-check{% endif %}"></i>
+            <span>{{ message }}</span>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <!-- Register Form -->
+    <form method="POST" action="{{ url_for('auth.register') }}">
+      <div class="form-group">
+        <label class="form-label" for="name">Full Name</label>
+        <input type="text" id="name" name="name" class="form-control" placeholder="Prachita Sharma" value="{{ name or '' }}" required autofocus>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="email">College / Personal Email</label>
+        <input type="email" id="email" name="email" class="form-control" placeholder="prachita@university.edu" value="{{ email or '' }}" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <input type="password" id="password" name="password" class="form-control" placeholder="At least 6 characters" minlength="6" required>
+        <div class="form-hint">Must be at least 6 characters long.</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="confirm_password">Confirm Password</label>
+        <input type="password" id="confirm_password" name="confirm_password" class="form-control" placeholder="Re-enter password" minlength="6" required>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.75rem; font-size: 1rem; margin-top: 0.75rem;">
+        <i class="fa-solid fa-user-plus"></i>
+        <span>Create My Account</span>
+      </button>
+    </form>
+
+    <!-- Sign In Link -->
+    <div style="text-align: center; margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--border-light); font-size: 0.9rem; color: #64748b;">
+      Already have an account? <a href="{{ url_for('auth.login') }}" style="font-weight: 600; color: var(--brand-blue);">Log in here</a>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

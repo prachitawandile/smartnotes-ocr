@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}{{ note.title }} — SmartNotes{% endblock %}
+
+{% block content %}
+<div class="note-detail-container" style="max-width: 1200px; margin: 0 auto;">
+  
+  <!-- Header with Actions (Section 26) -->
+  <div class="note-detail-header">
+    <div>
+      <a href="{{ url_for('notes.dashboard') }}" class="back-link">
+        <i class="fa-solid fa-arrow-left"></i> Back to Notes
+      </a>
+      <h1 class="note-detail-title">{{ note.title }}</h1>
+      <div class="flex items-center gap-2" style="margin-top: 6px;">
+        <span class="badge badge-subject">{{ note.subject }}</span>
+        {% if note.topic %}
+          <span class="text-sm font-medium" style="color: var(--text-muted);">• {{ note.topic }}</span>
+        {% endif %}
+        <span class="text-xs text-muted" style="margin-left: 8px;">Created {{ note.relative_date }}</span>
+      </div>
+    </div>
+
+    <!-- Action Buttons: Edit, Export, Delete -->
+    <div class="flex items-center gap-3">
+      <a href="{{ url_for('notes.edit_note_route', note_id=note.id) }}" class="btn btn-secondary btn-sm">
+        <i class="fa-solid fa-pen-to-square"></i> Edit Note
+      </a>
+
+      <!-- Export Dropdown -->
+      <div class="dropdown" style="position: relative; display: inline-block;">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="toggleDropdown(this, event)">
+          <i class="fa-solid fa-file-arrow-down"></i> Export <i class="fa-solid fa-chevron-down" style="font-size: 0.75rem; margin-left: 4px;"></i>
+        </button>
+        <div class="dropdown-menu" style="display: none; position: absolute; right: 0; top: 100%; margin-top: 6px; background: white; border: 1px solid var(--border-light); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); z-index: 50; min-width: 150px; padding: 4px 0;">
+          <a href="{{ url_for('notes.export_note_route', note_id=note.id, format_type='txt') }}" style="display: flex; align-items: center; gap: 8px; padding: 8px 12px; font-size: 0.85rem; color: var(--text-body); text-decoration: none;">
+            <i class="fa-regular fa-file-lines"></i> Export as TXT
+          </a>
+          <a href="{{ url_for('notes.export_note_route', note_id=note.id, format_type='pdf') }}" style="display: flex; align-items: center; gap: 8px; padding: 8px 12px; font-size: 0.85rem; color: var(--text-body); text-decoration: none;">
+            <i class="fa-regular fa-file-pdf"></i> Export as PDF
+          </a>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-danger btn-sm" onclick="confirmDeleteNote('{{ note.id }}', '{{ note.title | escape }}')">
+        <i class="fa-regular fa-trash-can"></i> Delete
+      </button>
+    </div>
+  </div>
+
+  <!-- Two-Column Display: Left (Handwritten Image) + Right (Digital Note) -->
+  <div style="display: grid; grid-template-columns: 440px 1fr; gap: 2rem; align-items: start;">
+    
+    <!-- LEFT: Original Handwritten Image Preview -->
+    <div class="card" style="padding: 1.25rem;">
+      <div class="flex items-center justify-between" style="margin-bottom: 0.75rem;">
+        <h4 style="font-size: 0.95rem; color: var(--primary-900);">
+          <i class="fa-regular fa-image" style="color: var(--brand-blue); margin-right: 6px;"></i> Source Handwritten Image
+        </h4>
+        {% if note.proc_url %}
+          <button type="button" class="btn btn-secondary btn-sm" id="toggleNoteImgBtn" onclick="toggleNoteImageDisplay()" style="font-size: 0.75rem; padding: 2px 8px;">
+            Show Enhanced
+          </button>
+        {% endif %}
+      </div>
+
+      <div style="border-radius: var(--radius-md); overflow: hidden; background: #0f172a; height: 460px; display: flex; align-items: center; justify-content: center; position: relative;">
+        {% if note.orig_url %}
+          <img 
+            id="noteDisplayImg" 
+            src="{{ note.orig_url }}" 
+            data-orig="{{ note.orig_url }}"
+            data-proc="{{ note.proc_url or note.orig_url }}"
+            alt="{{ note.title }}" 
+            style="max-width: 100%; max-height: 100%; object-fit: contain; cursor: zoom-in;"
+            onclick="openFullscreenImageSrc(this.src)"
+          >
+          <div style="position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.6); color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.7rem;">
+            Click to zoom
+          </div>
+        {% else %}
+          <div style="color: #94a3b8; text-align: center;">
+            <i class="fa-regular fa-file-image" style="font-size: 2.5rem; margin-bottom: 8px;"></i>
+            <div class="text-xs">Image unavailable</div>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Image Metadata Details -->
+      <div style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border-light); font-size: 0.8rem; color: var(--text-muted); display: flex; justify-content: space-between;">
+        <span>OCR Confidence: <b style="color: var(--primary-900);">{{ note.ocr_confidence }}%</b></span>
+        <span>Word Count: <b style="color: var(--primary-900);">{{ note.word_count }} words</b></span>
+      </div>
+    </div>
+
+    <!-- RIGHT: Clean Digital Note Reading Area -->
+    <div>
+      <div class="card" style="padding: 2rem 2.25rem;">
+        
+        <!-- Tags Header -->
+        {% if note.tags %}
+          <div class="flex items-center gap-2 flex-wrap" style="margin-bottom: 1.25rem;">
+            <span class="text-xs text-muted">Tags:</span>
+            {% for tag in note.tags %}
+              <a href="{{ url_for('notes.dashboard', tag=tag) }}" class="tag-pill">#{{ tag }}</a>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <!-- Note Text Body -->
+        <div style="font-size: 1.05rem; line-height: 1.8; color: #1e293b; white-space: pre-wrap; font-family: var(--font-sans);">{{ note.extracted_text }}</div>
+
+        <!-- Note Footer Timestamps -->
+        <div style="margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border-light); display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: var(--text-muted);">
+          <span>Created on {{ (note.created_at | string)[:10] }}</span>
+          <span>Last modified {{ (note.updated_at | string)[:16] if note.updated_at else (note.created_at | string)[:16] }}</span>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Hidden delete form -->
+<form id="globalDeleteForm" method="POST" action="{{ url_for('notes.delete_note_route', note_id=note.id) }}" style="display: none;"></form>
+
+<!-- Fullscreen Image Modal -->
+<div class="modal-backdrop" id="imageFullscreenModal" onclick="this.classList.remove('active')">
+  <div style="max-width: 90vw; max-height: 90vh; position: relative;">
+    <img id="fullscreenImg" src="" style="max-width: 100%; max-height: 90vh; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function toggleNoteImageDisplay() {
+  const img = document.getElementById('noteDisplayImg');
+  const btn = document.getElementById('toggleNoteImgBtn');
+  if (!img || !btn) return;
+  
+  const orig = img.getAttribute('data-orig');
+  const proc = img.getAttribute('data-proc');
+  
+  if (img.src.includes(orig) && proc) {
+    img.src = proc;
+    btn.textContent = 'Show Original';
+  } else {
+    img.src = orig;
+    btn.textContent = 'Show Enhanced';
+  }
+}
+
+function openFullscreenImageSrc(src) {
+  const modal = document.getElementById('imageFullscreenModal');
+  const modalImg = document.getElementById('fullscreenImg');
+  if (modal && modalImg) {
+    modalImg.src = src;
+    modal.classList.add('active');
+  }
+}
+</script>
+{% endblock %}

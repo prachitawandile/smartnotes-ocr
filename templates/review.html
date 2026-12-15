@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title %}Review & Save Note — SmartNotes{% endblock %}
+
+{% block content %}
+<div class="review-page-container">
+  
+  <div class="page-header" style="margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between;">
+    <div class="header-title-area">
+      <h1 style="font-size: 1.75rem; margin-bottom: 0.25rem;">Review & Edit Note</h1>
+      <p style="color: var(--text-muted); font-size: 0.95rem;">Verify the extracted handwriting beside the original photo before saving.</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="{{ url_for('notes.upload_page') }}" class="btn btn-secondary btn-sm">
+        <i class="fa-solid fa-arrow-left"></i> Re-upload
+      </a>
+      <button type="button" class="btn btn-primary btn-sm" onclick="submitSaveNote()">
+        <i class="fa-solid fa-floppy-disk"></i> Save Note
+      </button>
+    </div>
+  </div>
+
+  <!-- Two-Column Review Studio -->
+  <div class="split-review-container">
+    
+    <!-- LEFT COLUMN: Image Viewer -->
+    <div class="review-panel">
+      <div class="panel-header" style="display: flex; align-items: center; justify-content: space-between;">
+        <div class="flex items-center gap-2">
+          <i class="fa-regular fa-image" style="color: var(--brand-blue);"></i>
+          <h3>Notebook Image</h3>
+        </div>
+        <div class="flex items-center gap-1" style="background: #e2e8f0; padding: 2px; border-radius: var(--radius-sm);">
+          <button type="button" id="viewOrigBtn" class="btn btn-sm" onclick="switchImageView('orig')" style="padding: 3px 10px; font-size: 0.775rem; background: white; border-radius: 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
+            Original
+          </button>
+          <button type="button" id="viewProcBtn" class="btn btn-sm" onclick="switchImageView('proc')" style="padding: 3px 10px; font-size: 0.775rem; background: transparent; border-radius: 4px;">
+            Enhanced
+          </button>
+        </div>
+      </div>
+
+      <div class="image-viewer-box" id="imageViewerBox">
+        <img id="reviewImageDisplay" src="{{ proc_url or orig_url }}" alt="Notebook page">
+        
+        <!-- Zoom toolbar -->
+        <div class="image-toolbar">
+          <button type="button" onclick="zoomImage(1.2)" title="Zoom in">
+            <i class="fa-solid fa-magnifying-glass-plus"></i>
+          </button>
+          <button type="button" onclick="zoomImage(0.8)" title="Zoom out">
+            <i class="fa-solid fa-magnifying-glass-minus"></i>
+          </button>
+          <button type="button" onclick="resetZoom()" title="Fit to screen">
+            <i class="fa-solid fa-arrows-rotate"></i>
+          </button>
+          <button type="button" onclick="openFullscreenImage()" title="Full view">
+            <i class="fa-solid fa-expand"></i>
+          </button>
+        </div>
+      </div>
+
+      <div style="padding: 0.75rem 1.25rem; background: #fafbfc; border-top: 1px solid var(--border-light); font-size: 0.8rem; color: var(--text-muted); display: flex; justify-content: space-between;">
+        <span><i class="fa-solid fa-circle-info"></i> Use zoom to inspect handwriting strokes</span>
+        <span id="currentViewLabel">Viewing: Enhanced</span>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN: Extracted Text Editor & Save Form -->
+    <div class="review-panel">
+      <div class="panel-header" style="display: flex; align-items: center; justify-content: space-between;">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-pen-to-square" style="color: var(--brand-blue);"></i>
+          <h3>Extracted Text</h3>
+        </div>
+        <div class="text-xs text-muted" id="editorWordCount">
+          0 words
+        </div>
+      </div>
+
+      <div class="ocr-editor-body" style="padding: 1.5rem;">
+        
+        <form id="saveNoteForm" onsubmit="event.preventDefault(); submitSaveNote();">
+          <input type="hidden" id="origImagePath" name="original_image_path" value="{{ orig_path }}">
+          <input type="hidden" id="procImagePath" name="processed_image_path" value="{{ proc_path }}">
+          <input type="hidden" id="ocrConfidenceVal" name="ocr_confidence" value="85.0">
+
+          <!-- Note Title -->
+          <div class="form-group" style="margin-bottom: 1rem;">
+            <label class="form-label" for="noteTitle" style="font-weight: 600;">Note Title *</label>
+            <input type="text" id="noteTitle" name="title" class="form-control" placeholder="Enter note title..." required>
+          </div>
+
+          <!-- Subject & Topic Row -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label" for="noteSubject" style="font-weight: 600;">Subject *</label>
+              <select id="noteSubject" name="subject" class="form-control" required>
+                {% for sub in subjects %}
+                  <option value="{{ sub }}">{{ sub }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label" for="noteTopic" style="font-weight: 600;">Topic</label>
+              <input type="text" id="noteTopic" name="topic" class="form-control" placeholder="e.g. Chapter 1">
+            </div>
+          </div>
+
+          <!-- Extracted Note Content Area -->
+          <div class="form-group" style="margin-bottom: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+              <label class="form-label" for="extractedText" style="font-weight: 600; margin-bottom: 0;">
+                Note Content (Editable)
+              </label>
+              <div style="display: flex; gap: 0.5rem; align-items: center;">
+                <span id="engineBadge" class="badge" style="font-size: 0.72rem; padding: 2px 8px; background: #e0e7ff; color: #3730a3; border-radius: 999px;">
+                  <i class="fa-solid fa-microchip"></i> <span id="engineBadgeText">OCR</span>
+                </span>
+                <button type="button" id="polishBtn" class="btn btn-secondary btn-sm" onclick="triggerAiPolish()" style="padding: 2px 10px; font-size: 0.75rem; border-color: #c7d2fe; color: #4338ca; background: #eef2ff;">
+                  <i class="fa-solid fa-wand-magic-sparkles"></i> AI Polish
+                </button>
+              </div>
+            </div>
+            <textarea 
+              id="extractedText" 
+              name="extracted_text" 
+              class="form-control" 
+              rows="12" 
+              style="font-family: inherit; font-size: 0.95rem; line-height: 1.6; resize: vertical;"
+              placeholder="Extracted text will appear here..."
+              oninput="updateWordCount()"
+            ></textarea>
+            <div id="polishStatus" class="text-xs text-muted" style="margin-top: 4px; display: none;"></div>
+          </div>
+
+          <!-- Save Button -->
+          <div style="display: flex; gap: 1rem; align-items: center;">
+            <button type="submit" class="btn btn-primary btn-lg" id="saveNoteSubmitBtn" style="flex: 1;">
+              <i class="fa-solid fa-floppy-disk"></i> Save to My Notes
+            </button>
+          </div>
+        </form>
+
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- Fullscreen Image Modal -->
+<div class="modal" id="imageFullscreenModal" onclick="this.classList.remove('active')">
+  <div style="max-width: 90vw; max-height: 90vh; display: flex; align-items: center; justify-content: center;">
+    <img id="fullscreenImg" src="" alt="Fullscreen preview" style="max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px;">
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/review.js') }}"></script>
+{% endblock %}

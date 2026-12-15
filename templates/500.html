@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Application Error — SmartNotes{% endblock %}
+
+{% block content %}
+<div class="empty-state" style="max-width: 600px; margin: 4rem auto;">
+  <div class="empty-state-icon" style="color: #ef4444; background: #fee2e2;">
+    <i class="fa-solid fa-server"></i>
+  </div>
+  <h2>Something went wrong</h2>
+  <p>{{ message or 'An unexpected error occurred during processing. Please try again or return to your notes.' }}</p>
+  <a href="{{ url_for('notes.dashboard') }}" class="btn btn-primary">
+    <i class="fa-solid fa-house"></i> Return to Dashboard
+  </a>
+</div>
+{% endblock %}

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}SmartNotes — OCR Handwritten Notes Organizer{% endblock %}</title>
+  <meta name="description" content="Turn handwritten pages into organized digital knowledge. Scan, enhance, extract text with OCR, tag, search, and export notes.">
+  
+  <!-- Google Fonts & Font Awesome Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- Master Stylesheet -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+{% if user_logged_in %}
+  <!-- Authenticated Application Shell -->
+  <div class="app-layout">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="app-sidebar" id="appSidebar">
+      <div class="sidebar-header">
+        <a href="{{ url_for('notes.dashboard') }}" class="brand-logo">
+          <div class="brand-icon">
+            <i class="fa-solid fa-file-pen"></i>
+          </div>
+          <span>SmartNotes</span>
+        </a>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="{{ url_for('notes.dashboard') }}" class="nav-link {% if request.endpoint == 'notes.dashboard' %}active{% endif %}">
+          <i class="fa-solid fa-book-bookmark nav-icon"></i>
+          <span>My Notes</span>
+        </a>
+        <a href="{{ url_for('notes.upload_page') }}" class="nav-link {% if request.endpoint == 'notes.upload_page' or request.endpoint == 'notes.review_page' %}active{% endif %}">
+          <i class="fa-solid fa-cloud-arrow-up nav-icon"></i>
+          <span>Upload Note</span>
+        </a>
+        <a href="{{ url_for('notes.subjects_page') }}" class="nav-link {% if request.endpoint == 'notes.subjects_page' %}active{% endif %}">
+          <i class="fa-solid fa-folder-tree nav-icon"></i>
+          <span>Subjects</span>
+        </a>
+        <a href="{{ url_for('analytics.analytics_page') }}" class="nav-link {% if request.endpoint == 'analytics.analytics_page' %}active{% endif %}">
+          <i class="fa-solid fa-chart-pie nav-icon"></i>
+          <span>Analytics</span>
+        </a>
+        <a href="{{ url_for('auth.settings') }}" class="nav-link {% if request.endpoint == 'auth.settings' %}active{% endif %}">
+          <i class="fa-solid fa-gear nav-icon"></i>
+          <span>Settings</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-profile-widget">
+          <div class="user-avatar">
+            {{ current_user_name[0] | upper if current_user_name else 'S' }}
+          </div>
+          <div class="user-details">
+            <div class="user-name">{{ current_user_name }}</div>
+          </div>
+        </div>
+        <a href="{{ url_for('auth.logout') }}" class="btn-icon" title="Logout" style="color: #94a3b8;">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="app-main">
+      <header class="top-navbar">
+        <div class="flex items-center gap-3">
+          <button class="mobile-menu-btn" id="mobileMenuToggle" aria-label="Toggle Sidebar Menu">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <a href="{{ url_for('notes.upload_page') }}" class="btn btn-primary btn-sm">
+            <i class="fa-solid fa-plus"></i>
+            <span>Upload Note</span>
+          </a>
+        </div>
+      </header>
+
+      <div class="content-body">
+        <!-- Flash message banners -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="flash-messages-area">
+              {% for category, message in messages %}
+                <div class="alert alert-{{ 'error' if category == 'error' else ('warning' if category == 'warning' else 'success') }}">
+                  <i class="fa-solid {% if category == 'error' %}fa-circle-xmark{% elif category == 'warning' %}fa-triangle-exclamation{% else %}fa-circle-check{% endif %}"></i>
+                  <span>{{ message }}</span>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+      </div>
+    </main>
+  </div>
+
+{% else %}
+  <!-- Public / Unauthenticated Views (Landing, Login, Register) -->
+  {% block public_content %}{% endblock %}
+{% endif %}
+
+<!-- Global Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Generic Confirmation Modal -->
+<div class="modal-backdrop" id="confirmationModal">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h3 id="modalTitle">Confirm Action</h3>
+      <button class="modal-close-btn" id="modalCloseBtn">&times;</button>
+    </div>
+    <div class="modal-body" id="modalMessage">
+      Are you sure you want to proceed with this action?
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" id="modalCancelBtn">Cancel</button>
+      <button class="btn btn-danger" id="modalConfirmBtn">Proceed</button>
+    </div>
+  </div>
+</div>
+
+<!-- Master Client Script -->
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>

@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Note — SmartNotes{% endblock %}
+
+{% block content %}
+<div class="upload-page-container" style="max-width: 860px; margin: 0 auto; padding: 1rem 0;">
+  
+  <div class="page-header" style="text-align: center; display: block; margin-bottom: 2rem;">
+    <h1 style="font-size: 1.85rem; margin-bottom: 0.5rem; color: var(--primary-900);">Upload Notebook Page</h1>
+    <p style="color: var(--text-muted); font-size: 1rem;">
+      Upload a photo of your handwritten notebook to extract and edit the text.
+    </p>
+  </div>
+
+  <!-- Upload Box -->
+  <div class="card" id="uploadCard" style="padding: 3rem 2rem; text-align: center;">
+    <div class="dropzone" id="dropzoneArea" style="cursor: pointer;">
+      <input type="file" id="fileInput" accept=".png, .jpg, .jpeg" style="display: none;">
+      <div class="dropzone-icon" style="font-size: 3rem; color: var(--brand-blue); margin-bottom: 1rem;">
+        <i class="fa-solid fa-cloud-arrow-up"></i>
+      </div>
+      <div class="dropzone-text">
+        <h3 style="font-size: 1.25rem; margin-bottom: 0.5rem;">Select or drop your notebook image</h3>
+        <p style="color: var(--text-muted); margin-bottom: 1.5rem;">JPG, JPEG, or PNG up to 10 MB</p>
+        <button type="button" class="btn btn-primary" onclick="document.getElementById('fileInput').click()">
+          <i class="fa-solid fa-image"></i> Choose Photo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="card" id="uploadProgressCard" style="display: none; padding: 3rem 2rem; text-align: center;">
+    <div style="font-size: 2.5rem; color: var(--brand-blue); margin-bottom: 1rem;">
+      <i class="fa-solid fa-spinner fa-spin"></i>
+    </div>
+    <h3 style="font-size: 1.25rem; margin-bottom: 0.5rem;">Loading image...</h3>
+    <div class="progress-track" style="max-width: 360px; margin: 1.5rem auto 0;">
+      <div class="progress-fill" id="uploadProgressBar" style="width: 50%;"></div>
+    </div>
+  </div>
+
+  <!-- Image Preview & Action Card -->
+  <div class="card" id="qualityResultCard" style="display: none; padding: 2rem;">
+    
+    <div style="display: grid; grid-template-columns: 340px 1fr; gap: 2rem; align-items: start;">
+      
+      <!-- Left: Image Preview & Rotation -->
+      <div>
+        <div style="border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border-light); background: #0f172a; height: 340px; display: flex; align-items: center; justify-content: center;">
+          <img id="previewImage" src="" alt="Notebook preview" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+        </div>
+
+        <!-- Rotate & Crop Buttons -->
+        <div style="display: flex; gap: 0.5rem; margin-top: 0.75rem;">
+          <button type="button" class="btn btn-secondary btn-sm" style="flex: 1;" onclick="rotateUploadImage('ccw')" title="Rotate Counter-Clockwise">
+            <i class="fa-solid fa-arrow-rotate-left"></i> Rotate Left
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" style="flex: 1;" onclick="rotateUploadImage('cw')" title="Rotate Clockwise">
+            <i class="fa-solid fa-arrow-rotate-right"></i> Rotate Right
+          </button>
+        </div>
+        <div style="margin-top: 0.5rem;">
+          <button type="button" class="btn btn-secondary btn-sm" style="width: 100%;" onclick="toggleAutoCrop()" id="autoCropBtn">
+            <i class="fa-solid fa-crop-simple"></i> <span id="autoCropText">Crop Margins</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Right: Enhancement & Extract -->
+      <div style="display: flex; flex-direction: column; justify-content: space-between; min-height: 340px;">
+        
+        <div>
+          <h3 style="font-size: 1.15rem; color: var(--primary-900); margin-bottom: 0.5rem;">Image Enhancement</h3>
+          <p class="text-sm text-muted" style="margin-bottom: 1.25rem;">
+            Choose how you'd like the image enhanced before reading:
+          </p>
+
+          <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.5rem;">
+            <label class="card" style="padding: 0.85rem 1rem; margin: 0; cursor: pointer; display: flex; align-items: center; gap: 0.75rem; border: 1px solid var(--border-light);">
+              <input type="radio" name="prepMode" value="notebook" checked onchange="updatePreprocessingMode('notebook')">
+              <div>
+                <div class="font-semibold text-sm">Notebook Handwriting (Recommended)</div>
+                <div class="text-xs text-muted">Softens notebook lines and sharpens pen strokes</div>
+              </div>
+            </label>
+
+            <label class="card" style="padding: 0.85rem 1rem; margin: 0; cursor: pointer; display: flex; align-items: center; gap: 0.75rem; border: 1px solid var(--border-light);">
+              <input type="radio" name="prepMode" value="clean" onchange="updatePreprocessingMode('clean')">
+              <div>
+                <div class="font-semibold text-sm">Clean White</div>
+                <div class="text-xs text-muted">Removes background shadows and whitens paper</div>
+              </div>
+            </label>
+
+            <label class="card" style="padding: 0.85rem 1rem; margin: 0; cursor: pointer; display: flex; align-items: center; gap: 0.75rem; border: 1px solid var(--border-light);">
+              <input type="radio" name="prepMode" value="original" onchange="updatePreprocessingMode('original')">
+              <div>
+                <div class="font-semibold text-sm">Original Photo</div>
+                <div class="text-xs text-muted">Uses original colors without filters</div>
+              </div>
+            </label>
+          </div>
+
+          <!-- Extraction Engine Selection -->
+          <div style="margin-bottom: 1.25rem; padding-top: 0.75rem; border-top: 1px solid var(--border-light);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+              <span class="font-semibold text-sm" style="color: var(--primary-900);">
+                <i class="fa-solid fa-brain" style="color: #6366f1; margin-right: 4px;"></i> Extraction Engine
+              </span>
+              {% if gemini_available %}
+              <span class="text-xs" style="color: #059669; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
+                <i class="fa-solid fa-circle-check"></i> Gemini AI Ready
+              </span>
+              {% endif %}
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 0.75rem;">
+              <label class="card" style="padding: 0.65rem 0.75rem; margin: 0; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; border: 1px solid var(--border-light);">
+                <input type="radio" name="extractionEngine" value="gemini" {% if gemini_available or current_ocr_pref in ('auto', 'gemini') %}checked{% endif %} onchange="toggleEngineOptions('gemini')">
+                <div>
+                  <div class="font-semibold text-xs">AI Vision (Gemini)</div>
+                  <div class="text-xs text-muted" style="font-size: 0.7rem;">99% accuracy on notebooks</div>
+                </div>
+              </label>
+
+              <label class="card" style="padding: 0.65rem 0.75rem; margin: 0; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; border: 1px solid var(--border-light);">
+                <input type="radio" name="extractionEngine" value="easyocr" {% if not gemini_available and current_ocr_pref == 'easyocr' %}checked{% endif %} onchange="toggleEngineOptions('easyocr')">
+                <div>
+                  <div class="font-semibold text-xs">Local OCR</div>
+                  <div class="text-xs text-muted" style="font-size: 0.7rem;">100% offline device mode</div>
+                </div>
+              </label>
+            </div>
+
+            <!-- Quick API key input if not connected -->
+            <div id="quickApiKeyContainer" data-connected="{% if gemini_available %}true{% else %}false{% endif %}" style="display: {% if gemini_available %}none{% else %}block{% endif %}; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: var(--radius-sm); padding: 0.65rem 0.75rem; margin-bottom: 0.5rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                <label for="quickGeminiKey" class="text-xs text-muted" style="font-weight: 500;">
+                  Gemini API Key (Optional for AI accuracy):
+                </label>
+                <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" style="font-size: 0.7rem; color: var(--brand-blue); text-decoration: none;">
+                  Get free key <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                </a>
+              </div>
+              <input type="password" id="quickGeminiKey" class="form-control form-control-sm" placeholder="Paste Gemini key here (AQ... or AIzaSy...)" value="{{ saved_gemini_key }}" style="font-size: 0.8rem; font-family: monospace;">
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div style="display: flex; gap: 1rem; align-items: center;">
+          <button type="button" class="btn btn-primary btn-lg" id="startOcrBtn" onclick="runOcrExtraction()" style="flex: 1;">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Extract Text
+          </button>
+          <button type="button" class="btn btn-secondary" onclick="resetUpload()">
+            <i class="fa-solid fa-rotate-left"></i> Change Photo
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- OCR Processing Spinner -->
+  <div class="card" id="ocrProcessingCard" style="display: none; padding: 3rem 2rem; text-align: center;">
+    <div style="font-size: 2.5rem; color: var(--brand-blue); margin-bottom: 1rem;">
+      <i class="fa-solid fa-spinner fa-spin"></i>
+    </div>
+    <h3 style="font-size: 1.3rem; color: var(--primary-900); margin-bottom: 0.5rem;" id="ocrStepTitle">
+      Extracting handwriting...
+    </h3>
+    <p style="color: var(--text-muted); font-size: 0.95rem;" id="ocrStepSubtitle">
+      Reading notebook text. Please wait a moment.
+    </p>
+    <div class="progress-track" style="max-width: 360px; margin: 1.5rem auto 0;">
+      <div class="progress-fill" id="ocrProgressBar" style="width: 65%;"></div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/upload.js') }}"></script>
+{% endblock %}

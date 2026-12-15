@@ -1,0 +1,263 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — SmartNotes{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+  
+  <!-- Header Section (Section 12) -->
+  <div class="page-header">
+    <div class="header-title-area">
+      <h1>{{ greeting }}, {{ user_name }} 👋</h1>
+      <p>Here's what's happening with your notes.</p>
+    </div>
+    <div class="flex items-center gap-3">
+      <a href="{{ url_for('notes.upload_page') }}" class="btn btn-primary">
+        <i class="fa-solid fa-plus"></i>
+        <span>Upload Note</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Dynamic Statistics Cards (Section 13) -->
+  <div class="stats-grid">
+    <!-- Total Notes -->
+    <div class="stat-card">
+      <div class="stat-icon-wrapper stat-icon-blue">
+        <i class="fa-solid fa-book-open"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-label">Total Notes</div>
+        <div class="stat-value" id="statTotalNotes">{{ total_notes }}</div>
+      </div>
+    </div>
+
+    <!-- Subjects -->
+    <div class="stat-card">
+      <div class="stat-icon-wrapper stat-icon-indigo">
+        <i class="fa-solid fa-folder-open"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-label">Subjects</div>
+        <div class="stat-value" id="statSubjects">{{ total_subjects }}</div>
+      </div>
+    </div>
+
+    <!-- Notes This Month -->
+    <div class="stat-card">
+      <div class="stat-icon-wrapper stat-icon-green">
+        <i class="fa-regular fa-calendar-check"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-label">Notes This Month</div>
+        <div class="stat-value" id="statThisMonth">{{ notes_this_month }}</div>
+      </div>
+    </div>
+
+    <!-- Storage Used -->
+    <div class="stat-card">
+      <div class="stat-icon-wrapper stat-icon-purple">
+        <i class="fa-solid fa-hard-drive"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-label">Storage Used</div>
+        <div class="stat-value" id="statStorage">{{ storage_used }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search & Filter Controls (Sections 14 & 15) -->
+  <div class="search-filter-bar" id="my-notes">
+    <form method="GET" action="{{ url_for('notes.dashboard') }}" class="flex items-center gap-3 flex-1 flex-wrap" id="searchFilterForm">
+      
+      <!-- Prominent Search Bar -->
+      <div class="search-input-wrapper">
+        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+        <input 
+          type="text" 
+          name="q" 
+          id="searchInput"
+          class="form-control" 
+          placeholder="Search by title, subject, topic or keyword..." 
+          value="{{ search_query }}"
+        >
+      </div>
+
+      <div class="filter-controls">
+        <!-- Subject Filter -->
+        <select name="subject" class="filter-select" onchange="this.form.submit()">
+          <option value="all" {% if not selected_subject or selected_subject == 'all' %}selected{% endif %}>All Subjects</option>
+          {% for s in subjects %}
+            <option value="{{ s.subject }}" {% if selected_subject == s.subject %}selected{% endif %}>
+              {{ s.subject }} ({{ s.count }})
+            </option>
+          {% endfor %}
+        </select>
+
+        <!-- Date Filter -->
+        <select name="date" class="filter-select" onchange="this.form.submit()">
+          <option value="all" {% if selected_date == 'all' or not selected_date %}selected{% endif %}>All Time</option>
+          <option value="today" {% if selected_date == 'today' %}selected{% endif %}>Today</option>
+          <option value="week" {% if selected_date == 'week' %}selected{% endif %}>This Week</option>
+          <option value="month" {% if selected_date == 'month' %}selected{% endif %}>This Month</option>
+        </select>
+
+        <button type="submit" class="btn btn-secondary btn-sm">
+          <i class="fa-solid fa-filter"></i> Apply
+        </button>
+
+        {% if has_active_filters %}
+          <a href="{{ url_for('notes.dashboard') }}" class="btn btn-outline btn-sm" title="Clear all filters">
+            <i class="fa-solid fa-xmark"></i> Clear
+          </a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+
+  <!-- Results Count Indicator -->
+  <div class="flex items-center justify-between" style="margin-bottom: 1.25rem;">
+    <div class="text-sm font-medium" style="color: var(--text-muted);">
+      {% if search_query or selected_subject or selected_tag %}
+        <span>Showing <b>{{ notes|length }}</b> note{{ 's' if notes|length != 1 else '' }} matching your criteria</span>
+      {% else %}
+        <span>All Saved Notes (<b>{{ notes|length }}</b>)</span>
+      {% endif %}
+    </div>
+    
+    {% if selected_tag %}
+      <div class="flex items-center gap-2">
+        <span class="text-xs text-muted">Filtered by tag:</span>
+        <span class="tag-pill">#{{ selected_tag }}</span>
+        <a href="{{ url_for('notes.dashboard') }}" class="text-xs text-danger" title="Remove tag filter"><i class="fa-solid fa-circle-xmark"></i></a>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Notes Grid / List (Section 16) -->
+  {% if notes %}
+    <div class="notes-grid">
+      {% for note in notes %}
+        <div class="note-card">
+          <!-- Thumbnail Preview -->
+          <div class="note-card-img-preview">
+            {% if note.processed_image_path or note.original_image_path %}
+              <img 
+                src="{{ url_for('static_uploads', subpath='processed/' ~ note.processed_image_path.split('\\')[-1].split('/')[-1]) if note.processed_image_path else url_for('static_uploads', subpath='original/' ~ note.original_image_path.split('\\')[-1].split('/')[-1]) }}" 
+                alt="{{ note.title }} handwritten preview"
+                loading="lazy"
+                onerror="this.src='/static/images/placeholder_note.svg'"
+              >
+            {% else %}
+              <div style="height: 100%; display: flex; align-items: center; justify-content: center; color: #94a3b8;">
+                <i class="fa-regular fa-file-lines" style="font-size: 2.5rem;"></i>
+              </div>
+            {% endif %}
+          </div>
+
+          <!-- Card Content Body -->
+          <div class="note-card-body">
+            <div class="note-card-meta">
+              <span class="badge badge-subject">{{ note.subject }}</span>
+              {% if note.topic %}
+                <span class="badge" style="background-color: #f1f5f9; color: #475569;">{{ note.topic }}</span>
+              {% endif %}
+            </div>
+
+            <h3 class="note-card-title">
+              <a href="{{ url_for('notes.note_detail', note_id=note.id) }}">{{ note.title }}</a>
+            </h3>
+
+            <p class="note-card-snippet">{{ note.extracted_text }}</p>
+
+            <!-- Tags -->
+            <div class="note-card-tags">
+              {% for tag in note.tags %}
+                <a href="{{ url_for('notes.dashboard', tag=tag) }}" class="tag-pill" title="Filter by #{{ tag }}">#{{ tag }}</a>
+              {% endfor %}
+            </div>
+
+            <!-- Footer Details -->
+            <div class="note-card-footer">
+              <div class="flex items-center gap-2">
+                <span class="badge badge-confidence {% if note.ocr_confidence >= 85 %}badge-high{% elif note.ocr_confidence >= 65 %}badge-moderate{% else %}badge-poor{% endif %}">
+                  <i class="fa-solid fa-gauge-high"></i> {{ note.ocr_confidence }}%
+                </span>
+                <span>• {{ note.relative_date }}</span>
+              </div>
+
+              <!-- Action Dropdown & View Button -->
+              <div class="flex items-center gap-2">
+                <a href="{{ url_for('notes.note_detail', note_id=note.id) }}" class="btn btn-secondary btn-sm" style="padding: 0.25rem 0.65rem; font-size: 0.8rem;">
+                  View
+                </a>
+                
+                <div class="dropdown" style="position: relative; display: inline-block;">
+                  <button class="btn-icon btn-secondary" onclick="toggleDropdown(this, event)" style="padding: 0.25rem 0.5rem; font-size: 0.85rem;" aria-label="More options">
+                    <i class="fa-solid fa-ellipsis-vertical"></i>
+                  </button>
+                  <div class="dropdown-menu" style="display: none; position: absolute; right: 0; bottom: 100%; margin-bottom: 6px; background: white; border: 1px solid var(--border-light); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); z-index: 50; min-width: 150px; padding: 4px 0;">
+                    <a href="{{ url_for('notes.edit_note_route', note_id=note.id) }}" style="display: flex; align-items: center; gap: 8px; padding: 8px 12px; font-size: 0.825rem; color: var(--text-body); text-decoration: none;">
+                      <i class="fa-solid fa-pen-to-square"></i> Edit
+                    </a>
+                    <a href="{{ url_for('notes.export_note_route', note_id=note.id, format_type='txt') }}" style="display: flex; align-items: center; gap: 8px; padding: 8px 12px; font-size: 0.825rem; color: var(--text-body); text-decoration: none;">
+                      <i class="fa-regular fa-file-lines"></i> Export TXT
+                    </a>
+                    <a href="{{ url_for('notes.export_note_route', note_id=note.id, format_type='pdf') }}" style="display: flex; align-items: center; gap: 8px; padding: 8px 12px; font-size: 0.825rem; color: var(--text-body); text-decoration: none;">
+                      <i class="fa-regular fa-file-pdf"></i> Export PDF
+                    </a>
+                    <hr style="margin: 4px 0; border: none; border-top: 1px solid var(--border-light);">
+                    <button type="button" onclick="confirmDeleteNote('{{ note.id }}', '{{ note.title | escape }}')" style="width: 100%; text-align: left; background: none; border: none; display: flex; align-items: center; gap: 8px; padding: 8px 12px; font-size: 0.825rem; color: var(--error-accent); cursor: pointer;">
+                      <i class="fa-regular fa-trash-can"></i> Delete
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+  {% else %}
+    <!-- Empty State (Section 34) -->
+    <div class="empty-state">
+      <div class="empty-state-icon">
+        <i class="fa-solid {% if search_query or has_active_filters %}fa-magnifying-glass{% else %}fa-book-open{% endif %}"></i>
+      </div>
+      <h3>
+        {% if search_query or has_active_filters %}
+          No notes found for your search
+        {% else %}
+          No notes yet. Upload your first handwritten page.
+        {% endif %}
+      </h3>
+      <p>
+        {% if search_query or has_active_filters %}
+          We couldn't find any note matching "{{ search_query }}". Try searching another term or resetting your active filters.
+        {% else %}
+          Transform physical textbook summaries, lecture notes, and formula sheets into searchable knowledge.
+        {% endif %}
+      </p>
+      
+      <div>
+        {% if search_query or has_active_filters %}
+          <a href="{{ url_for('notes.dashboard') }}" class="btn btn-secondary">
+            <i class="fa-solid fa-rotate-left"></i> Reset Filters
+          </a>
+        {% else %}
+          <a href="{{ url_for('notes.upload_page') }}" class="btn btn-primary btn-lg">
+            <i class="fa-solid fa-cloud-arrow-up"></i> Digitise Your First Note
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+
+</div>
+
+<!-- Hidden delete form triggered by modal -->
+<form id="globalDeleteForm" method="POST" style="display: none;"></form>
+
+{% endblock %}
