@@ -88,20 +88,23 @@ def create_app(test_config=None):
     _register_blueprints(app)
     _register_core_routes(app)
 
+    # Initialize DB & sample data automatically when starting on Render or locally
+    with app.app_context():
+        if not os.path.exists(Config.DATABASE_PATH):
+            print("Database not found. Initializing schema and seeding demo notes...")
+            init_db()
+            seed_database()
+
     return app
+
 
 app = create_app()
 
 if __name__ == '__main__':
-    # Initialize DB & sample data if db file doesn't exist
-    if not os.path.exists(Config.DATABASE_PATH):
-        print("Database not found. Initializing schema and seeding demo notes...")
-        init_db()
-        seed_database()
-
+    port = int(os.environ.get("PORT", 5000))
     print("=" * 60)
     print(" SmartNotes — OCR-Based Handwritten Notes Organizer")
-    print(" Server starting on http://127.0.0.1:5000")
+    print(f" Server starting on http://0.0.0.0:{port}")
     print(f" Demo User: {Config.DEMO_EMAIL} | Password: {Config.DEMO_PASSWORD}")
     print("=" * 60)
-    app.run(debug=False, host='127.0.0.1', port=5000)
+    app.run(debug=False, host='0.0.0.0', port=port)
